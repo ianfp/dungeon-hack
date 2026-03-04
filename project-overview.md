@@ -4,10 +4,21 @@
 
 Let's write a simple, 2D, dungeon crawl-type of game. 
 
-## Platforms
+## Language and framework
 
-Top priority is mobile devices, both iOS and Android.
+We will write the project in Java 21 and the [LibGDX] game
+framework. Our build tool will be whatever LibGDX recommends.
+If they don't recommend anything, we'll use Maven.
 
-Secondary is the web, but I'll want to know what the
-tradeoffs are for that, such as game engine options,
-programming language options, etc.
+[LibGDX]: https://libgdx.com/
+
+## Agent guidance
+
+- Do the tasks below if they are not done.
+- Mark them as done when they are complete.
+- Stop and ask for advice if you need clarification or 
+  more specific directions.
+
+## Tasks
+
+1. ~~Build the project skeleton files. Include a .editorconfig file with some sensible defaults.~~ ✓
