@@ -2,7 +2,7 @@
 
 ## Summary
 
-Let's write a simple, 2D, dungeon crawl-type of game. 
+Let's write a simple, 2D, dungeon crawl-type of game.
 
 ## Language and framework
 
@@ -16,9 +16,10 @@ If they don't recommend anything, we'll use Maven.
 
 - Do the tasks below if they are not done.
 - Mark them as done when they are complete.
-- Stop and ask for advice if you need clarification or 
+- Stop and ask for advice if you need clarification or
   more specific directions.
 
 ## Tasks
 
 1. ~~Build the project skeleton files. Include a .editorconfig file with some sensible defaults.~~ ✓
+2. ~~Add a small square to the center of the screen to represent the player.~~ ✓
