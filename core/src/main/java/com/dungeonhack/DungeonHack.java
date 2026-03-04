@@ -30,6 +30,11 @@ public class DungeonHack extends ApplicationAdapter {
         if (Gdx.input.isKeyPressed(Keys.A)) playerX -= SPEED * delta;
         if (Gdx.input.isKeyPressed(Keys.D)) playerX += SPEED * delta;
 
+        float maxX = Gdx.graphics.getWidth() - PLAYER_SIZE;
+        float maxY = Gdx.graphics.getHeight() - PLAYER_SIZE;
+        playerX = Math.max(0, Math.min(playerX, maxX));
+        playerY = Math.max(0, Math.min(playerY, maxY));
+
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
