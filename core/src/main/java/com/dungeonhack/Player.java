@@ -2,20 +2,22 @@ package com.dungeonhack;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import static com.badlogic.gdx.math.MathUtils.clamp;
 
 public class Player {
 
-    private static final int SIZE = 16;
     private static final float SPEED = 150f;
 
+    private final Texture texture;
     private float x, y;
 
     public Player(float x, float y) {
         this.x = x;
         this.y = y;
+        texture = new Texture(Gdx.files.internal("dungeon_hack_player.png"));
     }
 
     public void update(float delta) {
@@ -24,12 +26,15 @@ public class Player {
         if (Gdx.input.isKeyPressed(Keys.A)) x -= SPEED * delta;
         if (Gdx.input.isKeyPressed(Keys.D)) x += SPEED * delta;
 
-        x = clamp(x, 0, Gdx.graphics.getWidth() - SIZE);
-        y = clamp(y, 0, Gdx.graphics.getHeight() - SIZE);
+        x = clamp(x, 0, Gdx.graphics.getWidth() - texture.getWidth());
+        y = clamp(y, 0, Gdx.graphics.getHeight() - texture.getHeight());
     }
 
-    public void render(ShapeRenderer renderer) {
-        renderer.setColor(1, 1, 1, 1);
-        renderer.rect(x, y, SIZE, SIZE);
+    public void render(SpriteBatch batch) {
+        batch.draw(texture, x, y);
+    }
+
+    public void dispose() {
+        texture.dispose();
     }
 }

@@ -25,3 +25,4 @@ If they don't recommend anything, we'll use Maven.
 2. ~~Add a small square to the center of the screen to represent the player.~~ ✓
 3. ~~Let's control the player using the w, s, a, and d keys for moving north (up), south (down), etc.~~ ✓
 4. ~~Make sure the player can't go past the edge of the screen.~~ ✓
+5. ~~Replace the square that represents the player with the image at assets/dungeon_hack_player.png. Feel free to move that asset to wherever it belongs.~~ ✓
