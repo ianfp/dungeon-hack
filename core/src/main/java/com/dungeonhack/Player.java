@@ -4,6 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
+
+import java.util.List;
 
 import static com.badlogic.gdx.math.MathUtils.clamp;
 
@@ -20,14 +23,27 @@ public class Player {
         texture = new Texture(Gdx.files.internal("dungeon_hack_player.png"));
     }
 
-    public void update(float delta) {
-        if (Gdx.input.isKeyPressed(Keys.W)) y += SPEED * delta;
-        if (Gdx.input.isKeyPressed(Keys.S)) y -= SPEED * delta;
-        if (Gdx.input.isKeyPressed(Keys.A)) x -= SPEED * delta;
-        if (Gdx.input.isKeyPressed(Keys.D)) x += SPEED * delta;
+    public void update(float delta, List<Wall> walls) {
+        float newX = x;
+        float newY = y;
 
-        x = clamp(x, 0, Gdx.graphics.getWidth() - texture.getWidth());
-        y = clamp(y, 0, Gdx.graphics.getHeight() - texture.getHeight());
+        if (Gdx.input.isKeyPressed(Keys.W)) newY += SPEED * delta;
+        if (Gdx.input.isKeyPressed(Keys.S)) newY -= SPEED * delta;
+        if (Gdx.input.isKeyPressed(Keys.A)) newX -= SPEED * delta;
+        if (Gdx.input.isKeyPressed(Keys.D)) newX += SPEED * delta;
+
+        newX = clamp(newX, 0, Gdx.graphics.getWidth() - texture.getWidth());
+        newY = clamp(newY, 0, Gdx.graphics.getHeight() - texture.getHeight());
+
+        Rectangle test = new Rectangle(newX, y, texture.getWidth(), texture.getHeight());
+        if (walls.stream().noneMatch(w -> w.bounds.overlaps(test))) {
+            x = newX;
+        }
+
+        test.set(x, newY, texture.getWidth(), texture.getHeight());
+        if (walls.stream().noneMatch(w -> w.bounds.overlaps(test))) {
+            y = newY;
+        }
     }
 
     public void render(SpriteBatch batch) {

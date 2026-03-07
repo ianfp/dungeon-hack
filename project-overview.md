@@ -26,3 +26,4 @@ If they don't recommend anything, we'll use Maven.
 3. ~~Let's control the player using the w, s, a, and d keys for moving north (up), south (down), etc.~~ ✓
 4. ~~Make sure the player can't go past the edge of the screen.~~ ✓
 5. ~~Replace the square that represents the player with the image at assets/dungeon_hack_player.png. Feel free to move that asset to wherever it belongs.~~ ✓
+6. ~~Let's start adding walls and other obstacles. For now, put a few walls in random places -- it doesn't matter where yet. And implement collision detection so our player can't walk thru walls.~~ ✓
