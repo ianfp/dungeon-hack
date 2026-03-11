@@ -12,7 +12,8 @@ import static com.badlogic.gdx.math.MathUtils.clamp;
 
 public class Player {
 
-    private static final float SPEED = 150f;
+    private static final float SIZE = 0.9f;  // meters
+    private static final float SPEED = 3f;   // meters per second
 
     private final Texture texture;
     private float x, y;
@@ -32,22 +33,22 @@ public class Player {
         if (Gdx.input.isKeyPressed(Keys.A)) newX -= SPEED * delta;
         if (Gdx.input.isKeyPressed(Keys.D)) newX += SPEED * delta;
 
-        newX = clamp(newX, 0, Gdx.graphics.getWidth() - texture.getWidth());
-        newY = clamp(newY, 0, Gdx.graphics.getHeight() - texture.getHeight());
+        newX = clamp(newX, 0, DungeonHack.WORLD_WIDTH - SIZE);
+        newY = clamp(newY, 0, DungeonHack.WORLD_HEIGHT - SIZE);
 
-        Rectangle test = new Rectangle(newX, y, texture.getWidth(), texture.getHeight());
+        Rectangle test = new Rectangle(newX, y, SIZE, SIZE);
         if (walls.stream().noneMatch(w -> w.bounds.overlaps(test))) {
             x = newX;
         }
 
-        test.set(x, newY, texture.getWidth(), texture.getHeight());
+        test.set(x, newY, SIZE, SIZE);
         if (walls.stream().noneMatch(w -> w.bounds.overlaps(test))) {
             y = newY;
         }
     }
 
     public void render(SpriteBatch batch) {
-        batch.draw(texture, x, y);
+        batch.draw(texture, x, y, SIZE, SIZE);
     }
 
     public void dispose() {
