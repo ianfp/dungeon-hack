@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "WebFetch(domain:libgdx.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebSearch",
+      "Bash(java:*)",
+      "Bash(curl:*)",
+      "Bash(chmod +x:*)",
+      "Bash(bash:*)",
+      "Bash(python3:*)",
+      "Bash(source:*)",
+      "Bash(export:*)"
+    ]
+  }
+}
