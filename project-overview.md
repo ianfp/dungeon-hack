@@ -28,3 +28,7 @@ If they don't recommend anything, we'll use Maven.
 5. ~~Replace the square that represents the player with the image at assets/dungeon_hack_player.png. Feel free to move that asset to wherever it belongs.~~ ✓
 6. ~~Let's start adding walls and other obstacles. For now, put a few walls in random places -- it doesn't matter where yet. And implement collision detection so our player can't walk thru walls.~~ ✓
 7. ~~We notice that when we resize the screen, the walls appear to be scaled appropriately, but their collision boxes are not. The player collides with invisible walls where they used to be, and walks through the visible ones in their new positions. I think it is time to model the player and walls using real world coordinates, namely meters. Then project those coordinates onto GDX's viewport. Can you do this? Let me know if this instruction doesn't make sense, as my grasp of GDX concepts is weak.~~ ✓
+8. ~~Let's replace our fixed walls with a maze that is randomly generated every time the game starts. Requirements:
+   1. The walls must not intersect the player's start position.
+   2. The maze must have a solution; that is, a path from the player's start position to the edge of the world.
+   3. Feel free to vary the thickness of the walls to a maximum of 1 meter.~~ ✓

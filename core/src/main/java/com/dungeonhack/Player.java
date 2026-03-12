@@ -12,7 +12,7 @@ import static com.badlogic.gdx.math.MathUtils.clamp;
 
 public class Player {
 
-    private static final float SIZE = 0.9f;  // meters
+    public static final float SIZE = 0.9f;  // meters
     private static final float SPEED = 3f;   // meters per second
 
     private final Texture texture;

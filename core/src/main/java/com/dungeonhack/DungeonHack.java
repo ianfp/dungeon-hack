@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class DungeonHack extends ApplicationAdapter {
@@ -31,14 +30,8 @@ public class DungeonHack extends ApplicationAdapter {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
 
-        walls = new ArrayList<>();
-        walls.add(new Wall(3f, 2f));
-        walls.add(new Wall(11f, 5f));
-        walls.add(new Wall(10f, 3f));
-        walls.add(new Wall(5f, 6f));
-        walls.add(new Wall(2.5f, 5.5f));
-
-        player = new Player(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f);
+        walls = new MazeGenerator(System.currentTimeMillis()).generate();
+        player = new Player(MazeGenerator.getPlayerStartX(), MazeGenerator.getPlayerStartY());
     }
 
     @Override
