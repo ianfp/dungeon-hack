@@ -30,8 +30,9 @@ public class DungeonHack extends ApplicationAdapter {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
 
-        walls = new MazeGenerator(System.currentTimeMillis()).generate();
-        player = new Player(MazeGenerator.getPlayerStartX(), MazeGenerator.getPlayerStartY());
+        MazeGenerator mazeGen = new MeshMazeGenerator(System.currentTimeMillis());
+        walls = mazeGen.generate();
+        player = new Player(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
     }
 
     @Override
