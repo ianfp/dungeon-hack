@@ -1,0 +1,233 @@
+package com.dungeonhack;
+
+import com.badlogic.gdx.math.Rectangle;
+import org.junit.jupiter.api.Test;
+
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class MeshMazeGeneratorTest {
+
+    // Mirror the private constants from MeshMazeGenerator so we can compute
+    // expected wall positions independently.
+    private static final float CELL_SIZE = 1f;
+    private static final float WALL_T    = 0.1f;
+    private static final float STEP      = CELL_SIZE + WALL_T;
+    private static final int   COLS      = (int) ((DungeonHack.WORLD_WIDTH  - WALL_T) / STEP);
+    private static final int   ROWS      = (int) ((DungeonHack.WORLD_HEIGHT - WALL_T) / STEP);
+    private static final float OFFSET_X  = (DungeonHack.WORLD_WIDTH  - (WALL_T + COLS * STEP)) / 2f;
+    private static final float OFFSET_Y  = (DungeonHack.WORLD_HEIGHT - (WALL_T + ROWS * STEP)) / 2f;
+
+    private static final float EPS = 0.001f;
+
+    // -------------------------------------------------------------------------
+    // Tests
+    // -------------------------------------------------------------------------
+
+    @Test
+    void playerStartDoesNotOverlapAnyWall() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        List<Wall> walls = gen.generate();
+
+        Rectangle player = new Rectangle(gen.getPlayerStartX(), gen.getPlayerStartY(),
+                                         Player.SIZE, Player.SIZE);
+        assertThat(walls)
+            .as("no wall should overlap the player start position")
+            .noneMatch(wall -> wall.bounds.overlaps(player));
+    }
+
+    @Test
+    void playerStartIsWithinWorldBounds() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        gen.generate();
+
+        float x = gen.getPlayerStartX();
+        float y = gen.getPlayerStartY();
+        assertThat(x).as("player start left edge").isGreaterThanOrEqualTo(0f);
+        assertThat(x + Player.SIZE).as("player start right edge").isLessThanOrEqualTo(DungeonHack.WORLD_WIDTH);
+        assertThat(y).as("player start bottom edge").isGreaterThanOrEqualTo(0f);
+        assertThat(y + Player.SIZE).as("player start top edge").isLessThanOrEqualTo(DungeonHack.WORLD_HEIGHT);
+    }
+
+    @Test
+    void allWallsAreWithinWorldBounds() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        List<Wall> walls = gen.generate();
+
+        for (Wall wall : walls) {
+            Rectangle b = wall.bounds;
+            assertThat(b.x).as("wall left edge").isGreaterThanOrEqualTo(-EPS);
+            assertThat(b.y).as("wall bottom edge").isGreaterThanOrEqualTo(-EPS);
+            assertThat(b.x + b.width).as("wall right edge").isLessThanOrEqualTo(DungeonHack.WORLD_WIDTH + EPS);
+            assertThat(b.y + b.height).as("wall top edge").isLessThanOrEqualTo(DungeonHack.WORLD_HEIGHT + EPS);
+        }
+    }
+
+    @Test
+    void wallDimensionsAreCorrect() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        List<Wall> walls = gen.generate();
+
+        for (Wall wall : walls) {
+            float w = wall.bounds.width;
+            float h = wall.bounds.height;
+            boolean isHorizontal = approx(w, CELL_SIZE) && approx(h, WALL_T);
+            boolean isVertical   = approx(w, WALL_T)    && approx(h, CELL_SIZE);
+            boolean isCorner     = approx(w, WALL_T)    && approx(h, WALL_T);
+            assertThat(isHorizontal || isVertical || isCorner)
+                .as("wall dimensions should be 1.0×0.1, 0.1×1.0, or 0.1×0.1 but were %.3f×%.3f", w, h)
+                .isTrue();
+        }
+    }
+
+    @Test
+    void generationIsDeterministic() {
+        List<Wall> first  = new MeshMazeGenerator(99L).generate();
+        List<Wall> second = new MeshMazeGenerator(99L).generate();
+
+        assertThat(second)
+            .as("same seed should produce identical wall list")
+            .hasSameSizeAs(first)
+            .extracting(w -> w.bounds)
+            .containsExactlyElementsOf(first.stream().map(w -> w.bounds).toList());
+    }
+
+    @Test
+    void differentSeedsProduceDifferentMazes() {
+        List<Wall> a = new MeshMazeGenerator(1L).generate();
+        List<Wall> b = new MeshMazeGenerator(2L).generate();
+
+        List<Rectangle> boundsA = a.stream().map(w -> w.bounds).toList();
+        List<Rectangle> boundsB = b.stream().map(w -> w.bounds).toList();
+        assertThat(boundsA)
+            .as("different seeds should produce different mazes")
+            .isNotEqualTo(boundsB);
+    }
+
+    /**
+     * Verifies the maze is solvable: there is a path from the player's starting
+     * cell to at least one border cell that has its outer wall removed (the exit).
+     *
+     * Uses BFS over the cell grid. Two adjacent cells are connected when the wall
+     * segment between them is absent from the generated wall list.
+     */
+    @Test
+    void mazeIsSolvable() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        List<Wall> walls = gen.generate();
+        Set<String> wallSet = buildWallSet(walls);
+
+        int startCol = COLS / 2;
+        int startRow = ROWS / 2;
+
+        boolean[][] visited = new boolean[COLS][ROWS];
+        Queue<int[]> queue = new ArrayDeque<>();
+        visited[startCol][startRow] = true;
+        queue.add(new int[]{startCol, startRow});
+
+        boolean reachedExit = false;
+
+        outer:
+        while (!queue.isEmpty()) {
+            int[] cell  = queue.poll();
+            int   col   = cell[0];
+            int   row   = cell[1];
+
+            // North neighbor (row + 1) — separated by hWall[col][row+1]
+            if (row == ROWS - 1) {
+                if (!wallSet.contains(hWallKey(col, ROWS))) { reachedExit = true; break outer; }
+            } else if (!wallSet.contains(hWallKey(col, row + 1)) && !visited[col][row + 1]) {
+                visited[col][row + 1] = true;
+                queue.add(new int[]{col, row + 1});
+            }
+
+            // South neighbor (row - 1) — separated by hWall[col][row]
+            if (row == 0) {
+                if (!wallSet.contains(hWallKey(col, 0))) { reachedExit = true; break outer; }
+            } else if (!wallSet.contains(hWallKey(col, row)) && !visited[col][row - 1]) {
+                visited[col][row - 1] = true;
+                queue.add(new int[]{col, row - 1});
+            }
+
+            // East neighbor (col + 1) — separated by vWall[col+1][row]
+            if (col == COLS - 1) {
+                if (!wallSet.contains(vWallKey(COLS, row))) { reachedExit = true; break outer; }
+            } else if (!wallSet.contains(vWallKey(col + 1, row)) && !visited[col + 1][row]) {
+                visited[col + 1][row] = true;
+                queue.add(new int[]{col + 1, row});
+            }
+
+            // West neighbor (col - 1) — separated by vWall[col][row]
+            if (col == 0) {
+                if (!wallSet.contains(vWallKey(0, row))) { reachedExit = true; break outer; }
+            } else if (!wallSet.contains(vWallKey(col, row)) && !visited[col - 1][row]) {
+                visited[col - 1][row] = true;
+                queue.add(new int[]{col - 1, row});
+            }
+        }
+
+        assertThat(reachedExit).as("there should be a path from player start to the world edge").isTrue();
+    }
+
+    /**
+     * Verifies the outer border is solid except for exactly one exit gap.
+     */
+    @Test
+    void outerWallHasExactlyOneExit() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        Set<String> wallSet = buildWallSet(gen.generate());
+
+        int missing = 0;
+
+        for (int col = 0; col < COLS; col++) {
+            if (!wallSet.contains(hWallKey(col, 0)))    missing++;  // bottom border
+            if (!wallSet.contains(hWallKey(col, ROWS))) missing++;  // top border
+        }
+        for (int row = 0; row < ROWS; row++) {
+            if (!wallSet.contains(vWallKey(0,    row))) missing++;  // left border
+            if (!wallSet.contains(vWallKey(COLS, row))) missing++;  // right border
+        }
+
+        assertThat(missing).as("number of exits in the outer wall").isEqualTo(1);
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    /** Builds a set of canonical string keys for fast wall lookup. */
+    private Set<String> buildWallSet(List<Wall> walls) {
+        Set<String> set = new HashSet<>();
+        for (Wall w : walls) {
+            set.add(rectKey(w.bounds));
+        }
+        return set;
+    }
+
+    /** Key for a horizontal wall segment below the cell at (col, row). */
+    private String hWallKey(int col, int row) {
+        float x = OFFSET_X + WALL_T + col * STEP;
+        float y = OFFSET_Y + row * STEP;
+        return rectKey(x, y, CELL_SIZE, WALL_T);
+    }
+
+    /** Key for a vertical wall segment to the left of the cell at (col, row). */
+    private String vWallKey(int col, int row) {
+        float x = OFFSET_X + col * STEP;
+        float y = OFFSET_Y + WALL_T + row * STEP;
+        return rectKey(x, y, WALL_T, CELL_SIZE);
+    }
+
+    private String rectKey(Rectangle r) {
+        return rectKey(r.x, r.y, r.width, r.height);
+    }
+
+    private String rectKey(float x, float y, float w, float h) {
+        return String.format("%.5f,%.5f,%.5f,%.5f", x, y, w, h);
+    }
+
+    private boolean approx(float a, float b) {
+        return Math.abs(a - b) < EPS;
+    }
+}
