@@ -66,6 +66,15 @@ public class Player {
         else if (dy < 0) facing = Direction.SOUTH;
     }
 
+    public Rectangle getBounds() {
+        return new Rectangle(x, y, SIZE, SIZE);
+    }
+
+    public void setPosition(float x, float y) {
+        this.x = x;
+        this.y = y;
+    }
+
     public void render(SpriteBatch batch) {
         Texture texture = switch (facing) {
             case NORTH -> textureNorth;

@@ -1,5 +1,6 @@
 package com.dungeonhack;
 
+import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +31,7 @@ public class TileMazeGenerator implements MazeGenerator {
 
     private final boolean[][] isWall;  // isWall[col][row] == true → solid wall tile
     private final Random random;
+    private Rectangle exitRect;
 
     public TileMazeGenerator(long seed) {
         isWall = new boolean[TILE_COLS][TILE_ROWS];
@@ -105,7 +107,13 @@ public class TileMazeGenerator implements MazeGenerator {
         int wallRow = 2 * exit[1] + 1 + exit[3];
         if (wallCol >= 0 && wallCol < TILE_COLS && wallRow >= 0 && wallRow < TILE_ROWS) {
             isWall[wallCol][wallRow] = false;
+            exitRect = new Rectangle(OFFSET_X + wallCol * TILE_SIZE, wallRow * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         }
+    }
+
+    @Override
+    public Rectangle getExitRect() {
+        return exitRect;
     }
 
     private void shuffleArray(int[][] arr) {

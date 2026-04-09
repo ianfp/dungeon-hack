@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class DungeonHack extends ApplicationAdapter {
     private ShapeRenderer shapes;
     private Player player;
     private List<Wall> walls;
+    private Rectangle exitRect;
 
     @Override
     public void create() {
@@ -33,6 +35,7 @@ public class DungeonHack extends ApplicationAdapter {
         MazeGenerator mazeGen = new MeshMazeGenerator(System.currentTimeMillis());
         walls = mazeGen.generate();
         player = new Player(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
+        exitRect = mazeGen.getExitRect();
     }
 
     @Override
@@ -48,6 +51,16 @@ public class DungeonHack extends ApplicationAdapter {
 
     private void update(float delta) {
         player.update(delta, walls);
+        if (player.getBounds().overlaps(exitRect)) {
+            nextLevel();
+        }
+    }
+
+    private void nextLevel() {
+        MazeGenerator mazeGen = new MeshMazeGenerator(System.currentTimeMillis());
+        walls = mazeGen.generate();
+        player.setPosition(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
+        exitRect = mazeGen.getExitRect();
     }
 
     private void draw() {
@@ -60,6 +73,8 @@ public class DungeonHack extends ApplicationAdapter {
         shapes.setProjectionMatrix(camera.combined);
 
         shapes.begin(ShapeType.Filled);
+        shapes.setColor(0.1f, 0.8f, 0.2f, 1f);
+        shapes.rect(exitRect.x, exitRect.y, exitRect.width, exitRect.height);
         shapes.setColor(0.4f, 0.3f, 0.2f, 1f);
         for (Wall wall : walls) {
             shapes.rect(wall.bounds.x, wall.bounds.y, wall.bounds.width, wall.bounds.height);

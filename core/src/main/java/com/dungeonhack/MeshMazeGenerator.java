@@ -1,5 +1,6 @@
 package com.dungeonhack;
 
+import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -47,6 +48,7 @@ public class MeshMazeGenerator implements MazeGenerator {
     private final boolean[][] vWall;
 
     private final Random random;
+    private Rectangle exitRect;
 
     public MeshMazeGenerator(long seed) {
         hWall = new boolean[COLS][ROWS + 1];
@@ -157,8 +159,22 @@ public class MeshMazeGenerator implements MazeGenerator {
 
         Collections.shuffle(candidates, random);
         int[] exit = candidates.getFirst();
-        if (exit[0] == 1) hWall[exit[1]][exit[2]] = false;
-        else              vWall[exit[1]][exit[2]] = false;
+        if (exit[0] == 1) {
+            hWall[exit[1]][exit[2]] = false;
+            float x = OFFSET_X + WALL_T + exit[1] * STEP;
+            float y = OFFSET_Y + exit[2] * STEP;
+            exitRect = new Rectangle(x, y, CELL_SIZE, WALL_T);
+        } else {
+            vWall[exit[1]][exit[2]] = false;
+            float x = OFFSET_X + exit[1] * STEP;
+            float y = OFFSET_Y + WALL_T + exit[2] * STEP;
+            exitRect = new Rectangle(x, y, WALL_T, CELL_SIZE);
+        }
+    }
+
+    @Override
+    public Rectangle getExitRect() {
+        return exitRect;
     }
 
     private void shuffleArray(int[][] arr) {
