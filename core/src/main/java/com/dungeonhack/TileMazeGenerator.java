@@ -2,6 +2,7 @@ package com.dungeonhack;
 
 import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -74,7 +75,7 @@ public class TileMazeGenerator implements MazeGenerator {
         visited[cellCol][cellRow] = true;
 
         int[][] dirs = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
-        shuffleArray(dirs);
+        Collections.shuffle(Arrays.asList(dirs), random);
 
         for (int[] dir : dirs) {
             int neighborCol = cellCol + dir[0];
@@ -90,7 +91,13 @@ public class TileMazeGenerator implements MazeGenerator {
     }
 
     private void carveExit() {
-        // Collect all border cells with the direction pointing outward
+        List<int[]> candidates = collectBorderCells();
+        Collections.shuffle(candidates, random);
+        carveExitWall(candidates.getFirst());
+    }
+
+    // Encode border cells as {cellCol, cellRow, dirCol, dirRow} pointing outward
+    private List<int[]> collectBorderCells() {
         List<int[]> candidates = new ArrayList<>();
         for (int cellCol = 0; cellCol < CELL_COLS; cellCol++) {
             candidates.add(new int[]{cellCol, CELL_ROWS - 1,  0,  1});  // top row, exit upward
@@ -100,29 +107,20 @@ public class TileMazeGenerator implements MazeGenerator {
             candidates.add(new int[]{0,             cellRow, -1, 0});  // left col, exit leftward
             candidates.add(new int[]{CELL_COLS - 1, cellRow,  1, 0});  // right col, exit rightward
         }
+        return candidates;
+    }
 
-        Collections.shuffle(candidates, random);
-        int[] exit = candidates.getFirst();
+    private void carveExitWall(int[] exit) {
+        // Translate cell + direction to the tile index of the border wall between them
         int wallCol = 2 * exit[0] + 1 + exit[2];
         int wallRow = 2 * exit[1] + 1 + exit[3];
-        if (wallCol >= 0 && wallCol < TILE_COLS && wallRow >= 0 && wallRow < TILE_ROWS) {
-            isWall[wallCol][wallRow] = false;
-            exitRect = new Rectangle(OFFSET_X + wallCol * TILE_SIZE, wallRow * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-        }
+        isWall[wallCol][wallRow] = false;
+        exitRect = new Rectangle(OFFSET_X + wallCol * TILE_SIZE, wallRow * TILE_SIZE, TILE_SIZE, TILE_SIZE);
     }
 
     @Override
     public Rectangle getExitRect() {
         return exitRect;
-    }
-
-    private void shuffleArray(int[][] arr) {
-        for (int i = arr.length - 1; i > 0; i--) {
-            int j = random.nextInt(i + 1);
-            int[] tmp = arr[i];
-            arr[i] = arr[j];
-            arr[j] = tmp;
-        }
     }
 
     @Override

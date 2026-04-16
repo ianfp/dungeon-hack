@@ -2,6 +2,7 @@ package com.dungeonhack;
 
 import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -124,7 +125,7 @@ public class MeshMazeGenerator implements MazeGenerator {
         visited[col][row] = true;
 
         int[][] dirs = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
-        shuffleArray(dirs);
+        Collections.shuffle(Arrays.asList(dirs), random);
 
         for (int[] dir : dirs) {
             int neighborCol = col + dir[0];
@@ -146,7 +147,13 @@ public class MeshMazeGenerator implements MazeGenerator {
     }
 
     private void carveExit() {
-        // Encode border walls as {type, col, row} where type: 1=hWall, 0=vWall
+        List<int[]> candidates = collectBorderWalls();
+        Collections.shuffle(candidates, random);
+        carveExitWall(candidates.getFirst());
+    }
+
+    // Encode border walls as {type, col, row} where type: 1=hWall, 0=vWall
+    private List<int[]> collectBorderWalls() {
         List<int[]> candidates = new ArrayList<>();
         for (int col = 0; col < COLS; col++) {
             candidates.add(new int[]{1, col, ROWS});  // top border
@@ -156,18 +163,19 @@ public class MeshMazeGenerator implements MazeGenerator {
             candidates.add(new int[]{0, 0,    row});  // left border
             candidates.add(new int[]{0, COLS, row});  // right border
         }
+        return candidates;
+    }
 
-        Collections.shuffle(candidates, random);
-        int[] exit = candidates.getFirst();
-        if (exit[0] == 1) {
-            hWall[exit[1]][exit[2]] = false;
-            float x = OFFSET_X + WALL_T + exit[1] * STEP;
-            float y = OFFSET_Y + exit[2] * STEP;
+    private void carveExitWall(int[] wall) {
+        if (wall[0] == 1) {
+            hWall[wall[1]][wall[2]] = false;
+            float x = OFFSET_X + WALL_T + wall[1] * STEP;
+            float y = OFFSET_Y + wall[2] * STEP;
             exitRect = new Rectangle(x, y, CELL_SIZE, WALL_T);
         } else {
-            vWall[exit[1]][exit[2]] = false;
-            float x = OFFSET_X + exit[1] * STEP;
-            float y = OFFSET_Y + WALL_T + exit[2] * STEP;
+            vWall[wall[1]][wall[2]] = false;
+            float x = OFFSET_X + wall[1] * STEP;
+            float y = OFFSET_Y + WALL_T + wall[2] * STEP;
             exitRect = new Rectangle(x, y, WALL_T, CELL_SIZE);
         }
     }
@@ -175,15 +183,6 @@ public class MeshMazeGenerator implements MazeGenerator {
     @Override
     public Rectangle getExitRect() {
         return exitRect;
-    }
-
-    private void shuffleArray(int[][] arr) {
-        for (int i = arr.length - 1; i > 0; i--) {
-            int j = random.nextInt(i + 1);
-            int[] tmp = arr[i];
-            arr[i] = arr[j];
-            arr[j] = tmp;
-        }
     }
 
     @Override
