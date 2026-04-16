@@ -26,6 +26,7 @@ Analyze recently written or modified code and identify every opportunity to make
 8. **Leverage Java 21 features** — Use records, pattern matching, switch expressions, text blocks, and sealed classes where they reduce boilerplate and improve clarity.
 9. **Simplify data structures** — Are you using a Map when a simple list would do? A class when a record would suffice? A List when an Optional is more appropriate?
 10. **Remove defensive clutter** — Eliminate null checks, empty catch blocks, and overly defensive code that obscures the happy path.
+11. **Prefer immutability when it makes sense** — When possible, make class fields final and initialize them when they are declared.
 
 ## Analysis Workflow
 

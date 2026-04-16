@@ -31,10 +31,15 @@ public class DungeonHack extends ApplicationAdapter {
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
+        player = new Player();
 
+        loadLevel();
+    }
+
+    private void loadLevel() {
         MazeGenerator mazeGen = new MeshMazeGenerator(System.currentTimeMillis());
         walls = mazeGen.generate();
-        player = new Player(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
+        player.setPosition(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
         exitRect = mazeGen.getExitRect();
     }
 
@@ -57,10 +62,7 @@ public class DungeonHack extends ApplicationAdapter {
     }
 
     private void nextLevel() {
-        MazeGenerator mazeGen = new MeshMazeGenerator(System.currentTimeMillis());
-        walls = mazeGen.generate();
-        player.setPosition(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
-        exitRect = mazeGen.getExitRect();
+        loadLevel();
     }
 
     private void draw() {

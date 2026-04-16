@@ -24,9 +24,7 @@ public class Player {
     private Direction facing = Direction.SOUTH;
     private float x, y;
 
-    public Player(float x, float y) {
-        this.x = x;
-        this.y = y;
+    public Player() {
         textureSouth = new Texture(Gdx.files.internal("dungeon_hack_player.png"));
         textureNorth = new Texture(Gdx.files.internal("dungeon_hack_player_back.png"));
         textureEast  = new Texture(Gdx.files.internal("dungeon_hack_player_right.png"));
