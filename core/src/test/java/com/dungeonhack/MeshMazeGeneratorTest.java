@@ -1,6 +1,7 @@
 package com.dungeonhack;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -30,11 +31,11 @@ public class MeshMazeGeneratorTest {
         MeshMazeGenerator gen = new MeshMazeGenerator(42L);
         List<Wall> walls = gen.generate();
 
-        Rectangle player = new Rectangle(gen.getPlayerStartX(), gen.getPlayerStartY(),
-                                         Player.SIZE, Player.SIZE);
+        Vector2 start = gen.getPlayerStart();
+        Rectangle player = new Rectangle(start.x, start.y, Player.SIZE, Player.SIZE);
         assertThat(walls)
             .as("no wall should overlap the player start position")
-            .noneMatch(wall -> wall.bounds.overlaps(player));
+            .noneMatch(wall -> wall.overlaps(player));
     }
 
     @Test
@@ -42,12 +43,11 @@ public class MeshMazeGeneratorTest {
         MeshMazeGenerator gen = new MeshMazeGenerator(42L);
         gen.generate();
 
-        float x = gen.getPlayerStartX();
-        float y = gen.getPlayerStartY();
-        assertThat(x).as("player start left edge").isGreaterThanOrEqualTo(0f);
-        assertThat(x + Player.SIZE).as("player start right edge").isLessThanOrEqualTo(DungeonHack.WORLD_WIDTH);
-        assertThat(y).as("player start bottom edge").isGreaterThanOrEqualTo(0f);
-        assertThat(y + Player.SIZE).as("player start top edge").isLessThanOrEqualTo(DungeonHack.WORLD_HEIGHT);
+        Vector2 start = gen.getPlayerStart();
+        assertThat(start.x).as("player start left edge").isGreaterThanOrEqualTo(0f);
+        assertThat(start.x + Player.SIZE).as("player start right edge").isLessThanOrEqualTo(DungeonHack.WORLD_WIDTH);
+        assertThat(start.y).as("player start bottom edge").isGreaterThanOrEqualTo(0f);
+        assertThat(start.y + Player.SIZE).as("player start top edge").isLessThanOrEqualTo(DungeonHack.WORLD_HEIGHT);
     }
 
     @Test
@@ -56,11 +56,10 @@ public class MeshMazeGeneratorTest {
         List<Wall> walls = gen.generate();
 
         for (Wall wall : walls) {
-            Rectangle b = wall.bounds;
-            assertThat(b.x).as("wall left edge").isGreaterThanOrEqualTo(-EPS);
-            assertThat(b.y).as("wall bottom edge").isGreaterThanOrEqualTo(-EPS);
-            assertThat(b.x + b.width).as("wall right edge").isLessThanOrEqualTo(DungeonHack.WORLD_WIDTH + EPS);
-            assertThat(b.y + b.height).as("wall top edge").isLessThanOrEqualTo(DungeonHack.WORLD_HEIGHT + EPS);
+            assertThat(wall.x()).as("wall left edge").isGreaterThanOrEqualTo(-EPS);
+            assertThat(wall.y()).as("wall bottom edge").isGreaterThanOrEqualTo(-EPS);
+            assertThat(wall.x() + wall.width()).as("wall right edge").isLessThanOrEqualTo(DungeonHack.WORLD_WIDTH + EPS);
+            assertThat(wall.y() + wall.height()).as("wall top edge").isLessThanOrEqualTo(DungeonHack.WORLD_HEIGHT + EPS);
         }
     }
 
@@ -70,8 +69,8 @@ public class MeshMazeGeneratorTest {
         List<Wall> walls = gen.generate();
 
         for (Wall wall : walls) {
-            float w = wall.bounds.width;
-            float h = wall.bounds.height;
+            float w = wall.width();
+            float h = wall.height();
             boolean isHorizontal = approx(w, CELL_SIZE) && approx(h, WALL_T);
             boolean isVertical   = approx(w, WALL_T)    && approx(h, CELL_SIZE);
             boolean isCorner     = approx(w, WALL_T)    && approx(h, WALL_T);
@@ -89,8 +88,8 @@ public class MeshMazeGeneratorTest {
         assertThat(second)
             .as("same seed should produce identical wall list")
             .hasSameSizeAs(first)
-            .extracting(w -> w.bounds)
-            .containsExactlyElementsOf(first.stream().map(w -> w.bounds).toList());
+            .extracting(w -> rectKey(w.x(), w.y(), w.width(), w.height()))
+            .containsExactlyElementsOf(first.stream().map(w -> rectKey(w.x(), w.y(), w.width(), w.height())).toList());
     }
 
     @Test
@@ -98,11 +97,11 @@ public class MeshMazeGeneratorTest {
         List<Wall> a = new MeshMazeGenerator(1L).generate();
         List<Wall> b = new MeshMazeGenerator(2L).generate();
 
-        List<Rectangle> boundsA = a.stream().map(w -> w.bounds).toList();
-        List<Rectangle> boundsB = b.stream().map(w -> w.bounds).toList();
-        assertThat(boundsA)
+        List<String> keysA = a.stream().map(w -> rectKey(w.x(), w.y(), w.width(), w.height())).toList();
+        List<String> keysB = b.stream().map(w -> rectKey(w.x(), w.y(), w.width(), w.height())).toList();
+        assertThat(keysA)
             .as("different seeds should produce different mazes")
-            .isNotEqualTo(boundsB);
+            .isNotEqualTo(keysB);
     }
 
     /**
@@ -215,8 +214,8 @@ public class MeshMazeGeneratorTest {
         // Index only the corner-sized (WALL_T × WALL_T) pieces for fast lookup.
         Set<String> cornerKeys = new HashSet<>();
         for (Wall w : walls) {
-            if (approx(w.bounds.width, WALL_T) && approx(w.bounds.height, WALL_T)) {
-                cornerKeys.add(rectKey(w.bounds.x, w.bounds.y, WALL_T, WALL_T));
+            if (approx(w.width(), WALL_T) && approx(w.height(), WALL_T)) {
+                cornerKeys.add(rectKey(w.x(), w.y(), WALL_T, WALL_T));
             }
         }
 
@@ -265,7 +264,7 @@ public class MeshMazeGeneratorTest {
     private Set<String> buildWallSet(List<Wall> walls) {
         Set<String> set = new HashSet<>();
         for (Wall w : walls) {
-            set.add(rectKey(w.bounds));
+            set.add(rectKey(w.x(), w.y(), w.width(), w.height()));
         }
         return set;
     }
@@ -282,10 +281,6 @@ public class MeshMazeGeneratorTest {
         float x = OFFSET_X + col * STEP;
         float y = OFFSET_Y + WALL_T + row * STEP;
         return rectKey(x, y, WALL_T, CELL_SIZE);
-    }
-
-    private String rectKey(Rectangle r) {
-        return rectKey(r.x, r.y, r.width, r.height);
     }
 
     private String rectKey(float x, float y, float w, float h) {

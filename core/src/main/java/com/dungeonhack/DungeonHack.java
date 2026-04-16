@@ -79,7 +79,7 @@ public class DungeonHack extends ApplicationAdapter {
         shapes.rect(exitRect.x, exitRect.y, exitRect.width, exitRect.height);
         shapes.setColor(0.4f, 0.3f, 0.2f, 1f);
         for (Wall wall : walls) {
-            shapes.rect(wall.bounds.x, wall.bounds.y, wall.bounds.width, wall.bounds.height);
+            shapes.rect(wall.x(), wall.y(), wall.width(), wall.height());
         }
         shapes.end();
 

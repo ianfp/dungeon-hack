@@ -59,7 +59,7 @@ public class Player {
 
     private boolean canMoveTo(float testX, float testY, List<Wall> walls) {
         Rectangle test = new Rectangle(testX, testY, SIZE, SIZE);
-        return walls.stream().noneMatch(w -> w.bounds.overlaps(test));
+        return walls.stream().noneMatch(w -> w.overlaps(test));
     }
 
     public Rectangle getBounds() {
