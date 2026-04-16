@@ -192,6 +192,71 @@ public class MeshMazeGeneratorTest {
         assertThat(missing).as("number of exits in the outer wall").isEqualTo(1);
     }
 
+    /**
+     * Verifies that every corner square along the outer perimeter is present.
+     *
+     * The outer wall is a closed rectangle minus one exit gap.  Corner squares
+     * sit at every grid intersection on that perimeter.  Each such intersection
+     * is always adjacent to at least one outer-border wall segment (at most one
+     * segment per intersection can be the exit), so all perimeter corners must
+     * be generated regardless of where the exit lands.
+     *
+     * Perimeter corners checked:
+     *   bottom row  — (col, 0)    for col in [0..COLS]
+     *   top row     — (col, ROWS) for col in [0..COLS]
+     *   left column — (0, row)    for row in [1..ROWS-1]
+     *   right column— (COLS, row) for row in [1..ROWS-1]
+     */
+    @Test
+    void outerWallHasAllExteriorCornerSquares() {
+        MeshMazeGenerator gen = new MeshMazeGenerator(42L);
+        List<Wall> walls = gen.generate();
+
+        // Index only the corner-sized (WALL_T × WALL_T) pieces for fast lookup.
+        Set<String> cornerKeys = new HashSet<>();
+        for (Wall w : walls) {
+            if (approx(w.bounds.width, WALL_T) && approx(w.bounds.height, WALL_T)) {
+                cornerKeys.add(rectKey(w.bounds.x, w.bounds.y, WALL_T, WALL_T));
+            }
+        }
+
+        // Bottom row: corners at (col, 0)
+        for (int col = 0; col <= COLS; col++) {
+            float x = OFFSET_X + col * STEP;
+            float y = OFFSET_Y;
+            assertThat(cornerKeys)
+                .as("bottom-row corner square at col=%d (x=%.4f, y=%.4f)", col, x, y)
+                .contains(rectKey(x, y, WALL_T, WALL_T));
+        }
+
+        // Top row: corners at (col, ROWS)
+        for (int col = 0; col <= COLS; col++) {
+            float x = OFFSET_X + col * STEP;
+            float y = OFFSET_Y + ROWS * STEP;
+            assertThat(cornerKeys)
+                .as("top-row corner square at col=%d (x=%.4f, y=%.4f)", col, x, y)
+                .contains(rectKey(x, y, WALL_T, WALL_T));
+        }
+
+        // Left column (interior rows): corners at (0, row)
+        for (int row = 1; row < ROWS; row++) {
+            float x = OFFSET_X;
+            float y = OFFSET_Y + row * STEP;
+            assertThat(cornerKeys)
+                .as("left-column corner square at row=%d (x=%.4f, y=%.4f)", row, x, y)
+                .contains(rectKey(x, y, WALL_T, WALL_T));
+        }
+
+        // Right column (interior rows): corners at (COLS, row)
+        for (int row = 1; row < ROWS; row++) {
+            float x = OFFSET_X + COLS * STEP;
+            float y = OFFSET_Y + row * STEP;
+            assertThat(cornerKeys)
+                .as("right-column corner square at row=%d (x=%.4f, y=%.4f)", row, x, y)
+                .contains(rectKey(x, y, WALL_T, WALL_T));
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------

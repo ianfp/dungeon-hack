@@ -113,10 +113,10 @@ public class MeshMazeGenerator implements MazeGenerator {
 
     /** Returns true if any wall segment touches the corner at grid position (col, row). */
     private boolean hasAdjacentWall(int col, int row) {
-        if (col < COLS  && row <= ROWS - 1 && hWall[col][row])   return true;  // right
-        if (col > 0     && row <= ROWS - 1 && hWall[col-1][row]) return true;  // left
-        if (row < ROWS  && col <= COLS - 1 && vWall[col][row])   return true;  // above
-        if (row > 0     && col <= COLS - 1 && vWall[col][row-1]) return true;  // below
+        if (col < COLS && hWall[col][row])   return true;  // right
+        if (col > 0    && hWall[col-1][row]) return true;  // left
+        if (row < ROWS && vWall[col][row])   return true;  // above
+        if (row > 0    && vWall[col][row-1]) return true;  // below
         return false;
     }
 
