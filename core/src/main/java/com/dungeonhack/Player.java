@@ -45,15 +45,8 @@ public class Player {
         newX = clamp(newX, 0, DungeonHack.WORLD_WIDTH - SIZE);
         newY = clamp(newY, 0, DungeonHack.WORLD_HEIGHT - SIZE);
 
-        Rectangle test = new Rectangle(newX, y, SIZE, SIZE);
-        if (walls.stream().noneMatch(w -> w.bounds.overlaps(test))) {
-            x = newX;
-        }
-
-        test.set(x, newY, SIZE, SIZE);
-        if (walls.stream().noneMatch(w -> w.bounds.overlaps(test))) {
-            y = newY;
-        }
+        if (canMoveTo(newX, y, walls)) x = newX;
+        if (canMoveTo(x, newY, walls)) y = newY;
 
         // Update facing based on actual movement, with horizontal taking priority.
         float dx = x - prevX;
@@ -62,6 +55,11 @@ public class Player {
         else if (dx > 0) facing = Direction.EAST;
         else if (dy > 0) facing = Direction.NORTH;
         else if (dy < 0) facing = Direction.SOUTH;
+    }
+
+    private boolean canMoveTo(float testX, float testY, List<Wall> walls) {
+        Rectangle test = new Rectangle(testX, testY, SIZE, SIZE);
+        return walls.stream().noneMatch(w -> w.bounds.overlaps(test));
     }
 
     public Rectangle getBounds() {

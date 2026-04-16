@@ -23,7 +23,7 @@ Analyze recently written or modified code and identify every opportunity to make
 5. **Eliminate duplication** — Apply DRY by extracting repeated logic into shared methods or utilities. However, be careful not to do this at the cost of increasing other forms of complexity. High cohesion, loose coupling, and locality of concerns take precedence.
 6. **Reduce method length** — Methods should do one thing. If a method is longer than ~20 lines, look for extraction opportunities.
 7. **Improve naming** — Variable, method, and class names should reveal intent without requiring context. Single-letter names (except loop indices) are almost always wrong.
-8. **Leverage Java 21 features** — Use records, pattern matching, switch expressions, text blocks, and sealed classes where they reduce boilerplate and improve clarity.
+8. **Leverage modern Java features** — Use records, pattern matching, switch expressions, text blocks, sealed classes, and type inference where they reduce boilerplate and improve clarity.
 9. **Simplify data structures** — Are you using a Map when a simple list would do? A class when a record would suffice? A List when an Optional is more appropriate?
 10. **Remove defensive clutter** — Eliminate null checks, empty catch blocks, and overly defensive code that obscures the happy path.
 11. **Prefer immutability when it makes sense** — When possible, make class fields final and initialize them when they are declared.
