@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -21,7 +22,7 @@ public class Player {
 
     private final Map<Direction, Texture> textures = new EnumMap<>(Direction.class);
     private Direction facing = Direction.SOUTH;
-    private float x, y;
+    private final Vector2 position = new Vector2();
 
     public Player() {
         textures.put(Direction.SOUTH, new Texture(Gdx.files.internal("dungeon_hack_player.png")));
@@ -31,10 +32,10 @@ public class Player {
     }
 
     public void update(float delta, List<Wall> walls) {
-        float prevX = x;
-        float prevY = y;
-        float newX = x;
-        float newY = y;
+        float prevX = position.x;
+        float prevY = position.y;
+        float newX = position.x;
+        float newY = position.y;
 
         if (Gdx.input.isKeyPressed(Keys.A)) newX -= SPEED * delta;
         if (Gdx.input.isKeyPressed(Keys.D)) newX += SPEED * delta;
@@ -44,12 +45,12 @@ public class Player {
         newX = clamp(newX, 0, DungeonHack.WORLD_WIDTH - SIZE);
         newY = clamp(newY, 0, DungeonHack.WORLD_HEIGHT - SIZE);
 
-        if (canMoveTo(newX, y, walls)) x = newX;
-        if (canMoveTo(x, newY, walls)) y = newY;
+        if (canMoveTo(newX, position.y, walls)) position.x = newX;
+        if (canMoveTo(position.x, newY, walls)) position.y = newY;
 
         // Update facing based on actual movement, with horizontal taking priority.
-        float dx = x - prevX;
-        float dy = y - prevY;
+        float dx = position.x - prevX;
+        float dy = position.y - prevY;
         if      (dx < 0) facing = Direction.WEST;
         else if (dx > 0) facing = Direction.EAST;
         else if (dy > 0) facing = Direction.NORTH;
@@ -62,16 +63,15 @@ public class Player {
     }
 
     public Rectangle getBounds() {
-        return new Rectangle(x, y, SIZE, SIZE);
+        return new Rectangle(position.x, position.y, SIZE, SIZE);
     }
 
-    public void setPosition(float x, float y) {
-        this.x = x;
-        this.y = y;
+    public void setPosition(Vector2 pos) {
+        position.set(pos);
     }
 
     public void render(SpriteBatch batch) {
-        batch.draw(textures.get(facing), x, y, SIZE, SIZE);
+        batch.draw(textures.get(facing), position.x, position.y, SIZE, SIZE);
     }
 
     public void dispose() {

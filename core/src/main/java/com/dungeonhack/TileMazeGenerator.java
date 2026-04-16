@@ -1,6 +1,7 @@
 package com.dungeonhack;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -124,14 +125,9 @@ public class TileMazeGenerator implements MazeGenerator {
     }
 
     @Override
-    public float getPlayerStartX() {
-        float cellCenterX = OFFSET_X + (2 * PLAYER_CELL_COL + 1.5f) * TILE_SIZE;
-        return cellCenterX - Player.SIZE / 2f;
-    }
-
-    @Override
-    public float getPlayerStartY() {
-        float cellCenterY = (2 * PLAYER_CELL_ROW + 1.5f) * TILE_SIZE;
-        return cellCenterY - Player.SIZE / 2f;
+    public Vector2 getPlayerStart() {
+        float x = OFFSET_X + (2 * PLAYER_CELL_COL + 1.5f) * TILE_SIZE - Player.SIZE / 2f;
+        float y = (2 * PLAYER_CELL_ROW + 1.5f) * TILE_SIZE - Player.SIZE / 2f;
+        return new Vector2(x, y);
     }
 }

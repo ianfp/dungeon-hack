@@ -39,7 +39,7 @@ public class DungeonHack extends ApplicationAdapter {
     private void loadLevel() {
         MazeGenerator mazeGen = new MeshMazeGenerator(System.currentTimeMillis());
         walls = mazeGen.generate();
-        player.setPosition(mazeGen.getPlayerStartX(), mazeGen.getPlayerStartY());
+        player.setPosition(mazeGen.getPlayerStart());
         exitRect = mazeGen.getExitRect();
     }
 
