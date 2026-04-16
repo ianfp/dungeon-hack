@@ -6,7 +6,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.badlogic.gdx.math.MathUtils.clamp;
 
@@ -17,18 +19,15 @@ public class Player {
 
     private enum Direction { SOUTH, NORTH, EAST, WEST }
 
-    private final Texture textureSouth;
-    private final Texture textureNorth;
-    private final Texture textureEast;
-    private final Texture textureWest;
+    private final Map<Direction, Texture> textures = new EnumMap<>(Direction.class);
     private Direction facing = Direction.SOUTH;
     private float x, y;
 
     public Player() {
-        textureSouth = new Texture(Gdx.files.internal("dungeon_hack_player.png"));
-        textureNorth = new Texture(Gdx.files.internal("dungeon_hack_player_back.png"));
-        textureEast  = new Texture(Gdx.files.internal("dungeon_hack_player_right.png"));
-        textureWest  = new Texture(Gdx.files.internal("dungeon_hack_player_left.png"));
+        textures.put(Direction.SOUTH, new Texture(Gdx.files.internal("dungeon_hack_player.png")));
+        textures.put(Direction.NORTH, new Texture(Gdx.files.internal("dungeon_hack_player_back.png")));
+        textures.put(Direction.EAST,  new Texture(Gdx.files.internal("dungeon_hack_player_right.png")));
+        textures.put(Direction.WEST,  new Texture(Gdx.files.internal("dungeon_hack_player_left.png")));
     }
 
     public void update(float delta, List<Wall> walls) {
@@ -72,19 +71,10 @@ public class Player {
     }
 
     public void render(SpriteBatch batch) {
-        Texture texture = switch (facing) {
-            case NORTH -> textureNorth;
-            case EAST  -> textureEast;
-            case WEST  -> textureWest;
-            default    -> textureSouth;
-        };
-        batch.draw(texture, x, y, SIZE, SIZE);
+        batch.draw(textures.get(facing), x, y, SIZE, SIZE);
     }
 
     public void dispose() {
-        textureSouth.dispose();
-        textureNorth.dispose();
-        textureEast.dispose();
-        textureWest.dispose();
+        textures.values().forEach(Texture::dispose);
     }
 }
